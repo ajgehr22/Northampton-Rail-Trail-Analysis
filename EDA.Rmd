@@ -1,0 +1,370 @@
+---
+title: "Project 1 EDA"
+author: "Adam Gehr"
+date: "2025-09-18"
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Libraries
+```{r, warning=FALSE}
+library(tidyverse)
+library(gt)
+library(ggridges)
+library(gridExtra)
+```
+
+
+# Import Data
+```{r}
+rail_trail <- read_csv("C:\\Users\\ajgeh\\OneDrive\\Fall 2025\\Applied Linear Models\\Projects\\Project 1\\Rail.trails.csv")
+```
+
+# Describe data
+> The provided rail trail dataset contains information about 104 homes sold in Northampton, Massachusetts in 2007. In 1984, a "rail trail" was installed in the local community as a potential draw for neighborhood recreation. The question of interest is whether a closer proximity to this rail trail will increase the amount of money a potential buyer is willing to pay for a home in this area. Distance from the rail trail is measured in miles, and all prices are measured in $1,000's USD. The dataset includes additional selling points that may impact the value of the home, as well as basic address information for the homes.
+
+# 1D EDA
+
+**Response and covariates**
+```{r}
+# Data type for response
+rail_trail |> 
+  select(price2014) |> 
+  summarize(Minimum = round(min(price2014), 2),
+            "First Quartile" = round(quantile(price2014, probs = 0.25), 2),
+            Average = round(mean(price2014), 2),
+            "Third Quartile" = round(quantile(price2014, probs = 0.75), 2),
+            Maximum = round(max(price2014), 2)) |> 
+  gt(caption = "Home Price Summary")
+
+# Data types for covariate of primary interest
+rail_trail |> 
+  select(distance) |> 
+  summarize(Minimum = round(min(distance), 2),
+            "First Quartile" = round(quantile(distance, probs = 0.25), 2),
+            Average = round(mean(distance), 2),
+            "Third Quartile" = round(quantile(distance, probs = 0.75), 2),
+            Maximum = round(max(distance), 2)) |> 
+  gt(caption = "Distance from Rail Trail Summary")
+```
+> The response variable we are interested in, 2014 Zillow price, is a continuous variable. The home price is measured in thousands of dollars (USD). The cheapest home in the dataset is $132,100, the most expensive home is $879,300, and the average home price is $293,100. There appears to be a bit of a right skew due to a few significantly more expensive homes. Visuals of the full five-number summary and the distribution of the home prices can be seen in the figures below.
+
+```{r}
+# Boxplot for price
+rail_trail |> 
+  ggplot(aes(x = price2014)) +
+  geom_boxplot(col = "navy", fill = "lightblue") +
+  # Set axis labels
+  labs(x = "Home Price ($1,000's)",
+       y = "",
+       title = "Home Prices",
+       subtitle = "Zillow Estimates for 2014, Northampton, Massachusetts") +
+  # Set theme
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5))
+
+```
+
+```{r}
+# Histogram for price
+rail_trail |> 
+  ggplot(aes(x = price2014)) +
+  geom_histogram(col = "navy", fill = "lightblue",
+                 binwidth = 2*121.2287/104^(1/3)) +
+  # Set axis labels
+  labs(x = "Home Price ($1,000's)",
+       y = "Count",
+       title = "Home Prices",
+       subtitle = "Zillow Estimates for 2014, Northampton, Massachusetts") +
+  # Set theme
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5))
+```
+
+
+> Also important to note is that the primary covariate of interest, distance from the nearest rail trail, is also continuous. This variable is measured in terms of mileage to the nearest rail trail. The closest a home gets to a rail trail is 0.039 miles, no homes are further than 3.98 miles from a rail trail, and homes are 1.11 miles away from the nearest rail trail on average. There appears to be a slight right skew to this data due to a few homes being very far from a rail trail, but the range of distances is fairly condensed. Visuals of the full five-number summary and the distribution of distances can be seen in the figures below.
+
+```{r}
+# Boxplot for distance
+rail_trail |> 
+  ggplot(aes(x = distance)) +
+  geom_boxplot(col = "navy", fill = "lightblue") +
+  # Set axis labels
+  labs(x = "Distance from Rail Trail",
+       y = "",
+       title = "Distance from Rail Trail") +
+  # Set theme
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+
+```
+
+```{r}
+# Histogram for distance
+rail_trail |> 
+  ggplot(aes(x = distance)) +
+  geom_histogram(col = "navy", fill = "lightblue",
+                 binwidth = 0.25) +
+  # Set axis labels
+  labs(x = "Distance from Rail Trail (Miles)",
+       y = "Count",
+       title = "Distance from Rail Trail") +
+  # Set theme
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+```
+
+
+> Other covariates related to this analysis include the 1998 price, size of the property, interior size of the home, number of bedrooms, and number of garage spaces. The mean adjusted house price for 1998 was $208,570, and the distribution appears to be approximately normally dsitributed. Property size has a mean of 0.26 acres and may be slightly right-skewed. Interior home size has a mean of 1,570 square feet and also appears to be a skewed to the right. The average number of bedrooms in a home is 3.25, and the majority of homes have been 2 and 4 bedrooms. The average number of garage spaces is 0.76, and most homes have between 0 and 2 garage spaces. All of these variables are expected to have a signficant impact on the price of the home, and further details about their five-number summaries and specific distributions can be found in the **Appendix**.
+
+```{r}
+# 1998 price summary
+rail_trail |> 
+  select(adj1998) |> 
+  summarize(Minimum = round(min(adj1998), 2),
+            "First Quartile" = round(quantile(adj1998, probs = 0.25), 2),
+            Average = round(mean(adj1998), 2),
+            "Third Quartile" = round(quantile(adj1998, probs = 0.75), 2),
+            Maximum = round(max(adj1998), 2)) |> 
+  gt(caption = "Adjusted Home Price (1998)")
+
+# 1998 price histogram
+rail_trail |> 
+  ggplot(aes(x = adj1998)) +
+  geom_histogram(col = "navy", fill = "lightblue",
+                 binwidth = 2*59.9297/104^(1/3)) +
+  # Set axis labels
+  labs(x = "Home Price ($1,000's)",
+       y = "Count",
+       title = "Home Prices",
+       subtitle = "Adjusted Prices for 1998, Northampton, Massachusetts") +
+  # Set theme
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5))
+
+```
+
+```{r}
+# Property size summary
+rail_trail |> 
+  select(acre) |> 
+  summarize(Minimum = round(min(acre), 2),
+            "First Quartile" = round(quantile(acre, probs = 0.25), 2),
+            Average = round(mean(acre), 2),
+            "Third Quartile" = round(quantile(acre, probs = 0.75), 2),
+            Maximum = round(max(acre), 2)) |> 
+  gt(caption = "Property Size Summary (Acres)")
+
+# Property size histogram
+rail_trail |> 
+  ggplot(aes(x = acre)) +
+  geom_histogram(col = "navy", fill = "lightblue",
+                 binwidth = 2*0.1625/104^(1/3)) +
+  # Set axis labels
+  labs(x = "Property Size (Acres)",
+       y = "Count",
+       title = "Property Size Distribution") +
+  # Set theme
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+```
+
+
+```{r}
+# Number of bedrooms summary
+rail_trail |> 
+  select(bedrooms) |> 
+  summarize(Minimum = round(min(bedrooms), 2),
+            "First Quartile" = round(quantile(bedrooms, probs = 0.25), 2),
+            Average = round(mean(bedrooms), 2),
+            "Third Quartile" = round(quantile(bedrooms, probs = 0.75), 2),
+            Maximum = round(max(bedrooms), 2)) |> 
+  gt(caption = "# of Bedrooms Summary")
+
+# Number of bedrooms frequency table
+rail_trail |> 
+  select(bedrooms) |>
+  group_by(bedrooms) |> 
+  summarize(Count = n()) |> 
+  pivot_wider(names_from = bedrooms, values_from = Count) |> 
+  gt(caption = "Frequencies of Numbers of Bedrooms")
+```
+
+
+```{r}
+# Number of garages summary
+rail_trail |> 
+  select(garage_spaces) |> 
+  summarize(Minimum = round(min(garage_spaces), 2),
+            "First Quartile" = round(quantile(garage_spaces, probs = 0.25), 2),
+            Average = round(mean(garage_spaces), 2),
+            "Third Quartile" = round(quantile(garage_spaces, probs = 0.75), 2),
+            Maximum = round(max(garage_spaces), 2)) |> 
+  gt(caption = "Garage Spaces Summary")
+
+# Number of garages frequency table
+rail_trail |> 
+  select(garage_spaces) |>
+  group_by(garage_spaces) |> 
+  summarize(Count = n()) |>
+  pivot_wider(names_from = garage_spaces, values_from = Count) |> 
+  gt(caption = "Frequencies of Garage Spaces")
+```
+
+```{r}
+# Interior space summary
+rail_trail |> 
+  select(squarefeet) |> 
+  summarize(Minimum = round(min(squarefeet), 2),
+            "First Quartile" = round(quantile(squarefeet, probs = 0.25), 2),
+            Average = round(mean(squarefeet), 2),
+            "Third Quartile" = round(quantile(squarefeet, probs = 0.75), 2),
+            Maximum = round(max(squarefeet), 2)) |> 
+  gt(caption = "Interior Square Footage Summary")
+
+# Interior space histogram
+rail_trail |> 
+  ggplot(aes(x = squarefeet)) +
+  geom_histogram(col = "navy", fill = "lightblue",
+                 binwidth = 2*0.62525/104^(1/3)) +
+  # Set axis labels
+  labs(x = "Interior Home Size (1,000 Square Ft.)",
+       y = "Count",
+       title = "Interior Home Size Distribution") +
+  # Set theme
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+
+```
+
+
+**Transformations? What, why, and visual**
+> It seems reasonable to take a log transformation of the response variable, home price as of 2014. The histogram below shows that the transformation brings the response variable to a distribution much closer to approximate normality. Without this transformation, we risk violating the linearity assumption upon building an initial linear model. It would be wise to use a log transformation of the adjusted 1998 home price covariate as well considering these two variables are originally on the same scale.
+
+```{r}
+# Histogram for price
+plot1 <- rail_trail |> 
+  ggplot(aes(x = price2014)) +
+  geom_histogram(col = "navy", fill = "lightblue",
+                 binwidth = 2*121.2287/104^(1/3)) +
+  # Set axis labels
+  labs(x = "Home Price ($1,000's)",
+       y = "Count",
+       title = "Home Prices") +
+  # Set theme
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5))
+
+# Create transformed response variables
+rail_trail$logprice2014 <- log(rail_trail$price2014)
+rail_trail$logprice1998 <- log(rail_trail$adj1998)
+
+# Histogram for log price (2014)
+plot2 <- rail_trail |> 
+  ggplot(aes(x = logprice2014)) +
+  geom_histogram(col = "navy", fill = "lightblue",
+                 binwidth = 2*0.4506019/104^(1/3)) +
+  # Set axis labels
+  labs(x = "Log-Transformed Home Price ($1's)",
+       y = "Count",
+       title = "Log Home Prices Distribution") +
+  # Set theme
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5))
+
+grid.arrange(plot1, plot2, ncol = 2)
+```
+
+
+**Excluding variables? Why**
+> The house number variable was not included as it is not necessary in the dataset. This variable is simply a row counter and has no immediate relationship with the home itself. The adjusted 2007 and adjusted 2011 prices were not included in my analysis because I felt the use of these variables would not be worth the additional complexity. The primary relationship over time that could have an impact is the 1998 price from the  ost recent year after the rail trail was installed, and the years in between would likely reflect the overall trend of price changes in the timeframe. For the same reason, the raw 1998, 2007, and 2011 prices also were not included in the analysis. Two other variables that were not considered for this analysis were the bikeability score and walkability score. With both of these variables, I determined it was likely that any preferences related to walking and biking would be accounted for in the distance of the home from the rail trail, as it may be more of a "nice-to-have" rather than a driver of home value. Finally, I did not include any information that actually identifies the homes (latitude, longitude, street name, street number, and ZIP code). This location data seems negligible for such a small town where there are only two zip codes. Additional location data does not tell us anything beneficial that we cannot determine from the distance variable.
+
+## Missingness handled
+> There are no missing values in the dataset provided, so no additional steps need to be taken to account for *NA's*.
+
+
+
+# 2D EDA
+
+**Relationships between variables**
+```{r}
+# Pairs plot
+pairs(~ logprice2014 + logprice1998 + distance + squarefeet + acre, 
+      data = rail_trail, 
+      upper.panel = NULL,
+      main = "Relationships Between Response & Covariates")
+```
+
+```{r}
+# Scatterplot of distance and home price
+rail_trail |> 
+  ggplot(aes(x = distance, y = logprice2014)) +
+  geom_point(col = "navy") +
+  labs(x = "Distance from Rail Trail (Miles)",
+       y = "Log-Transformed Home Price ($1's)",
+       title = "Distance vs. Log 2014 Home Prices") +
+  # Set theme
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5))
+```
+
+```{r}
+# Scatterplots of distance and walkscore/bikescore
+plot1 <- rail_trail |> 
+  ggplot(aes(x = distance, y = walkscore)) +
+  geom_point(col = "navy") +
+  labs(x = "Distance from Rail Trail (Miles)",
+       y = "Walkscore",
+       title = "Distance vs. Walkscore") +
+  # Set theme
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5))
+
+plot2 <- rail_trail |> 
+  ggplot(aes(x = distance, y = bikescore)) +
+  geom_point(col = "navy") +
+  labs(x = "Distance from Rail Trail (Miles)",
+       y = "Bikescore",
+       title = "Distance vs. Bikescore") +
+  # Set theme
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5))
+
+grid.arrange(plot1, plot2, ncol = 2)
+```
+
+```{r}
+# Interaction plot
+rail_trail |> 
+  ggplot(aes(x = squarefeet, y = logprice2014, color = acre)) +
+  geom_point() +
+  labs(x = "Interior Square Footage (1,000 Square Ft.)",
+       y = "Log-Transformed 2014 Home Price ($1's)",
+       title = "Interaction Between Square Footage & Property Size",
+       color = "Property Size (Acres)") +
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"),
+        plot.subtitle = element_text(hjust = 0.5))
+  
+```
+
+
+
+> Looking at a pairs plot shows what appears to be a slightly negative relationship between the response variable (2014 home price) and the covariate of primary interest (distance from the rail trail). This association does not appear to be incredibly strong, and an argument could be made that a log transformation of distance would provide a more linear fit, but it is possible that this association may change slightly when the other impact of the additional covariates are accounted for. As expected, there are positive associations between the log price in 1998 and the response, as well as between the square footage and the response. The ridgeline plots also suggest that the home price increases with the number of bedrooms and that 2-car garages typically indicate a more expensive house than those with 1 or 0-car garages.
+
+**Interactions?**
+> There are a few interactions that I would like to include in this analysis, the first one being between the number of bedrooms and the number of garages in a home. For homes with a lot of bedrooms, the impact of garage spaces may change (e.g., more people necessitates more cars?). Another important interaction to note is between the property size in acres and the interior square footage of the home. For homes located on smaller plots of land, perhaps the impact of a larger interior changes in relation to the price of the home?
+
+**Limitations**
+> One of the primary limitations of this analysis stems from the sample of homes in the dataset. The question of interest pertains to the distance from rail trails impacting home price, and this analysis will answer that. However, the results are not very generalizable. All the homes in the dataset fall within a single neighborhood, one that is seemingly relatively small. The results cannot be generalized across the entire United States, or even across the entire East Coast/Mid-Atlantic region. Arguably, the further extent that this analysis could be generalized would be Massachusetts suburbs, but even that may be a bit of a stretch.

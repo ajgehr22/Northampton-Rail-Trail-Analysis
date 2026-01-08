@@ -1,0 +1,94 @@
+---
+title: "Report 1 Model Building"
+author: "Adam Gehr"
+date: "2025-09-25"
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Libraries
+```{r}
+library(tidyverse)
+library(gt)
+library(gridExtra)
+library(interactions)
+```
+
+# Import Data
+```{r}
+rail_trail <- read_csv("C:\\Users\\ajgeh\\OneDrive\\Fall 2025\\Applied Linear Models\\Projects\\Project 1\\Rail.trails.csv")
+```
+
+# Transform variables
+```{r}
+# Create transformed response variable
+rail_trail$logprice2014 <- log(rail_trail$price2014)
+rail_trail$logprice1998 <- log(rail_trail$price1998)
+
+```
+
+
+# Fit model
+```{r}
+lin_mod <- lm(logprice2014 ~ distance + bedrooms + garage_spaces + squarefeet + acre + walkscore, data = rail_trail)
+
+summary(lin_mod)
+```
+
+
+# Diagnostic plots
+```{r, fig.height = 7.5, fig.width = 7.5}
+diagnostics <- function(lin_mod){
+  # Libraries
+  library(car)
+  library(MASS)
+  
+  # Set up plotting window
+  par(mfrow = c(2,2))
+  
+  # Residuals vs. Fitted
+  standard_res <- rstandard(lin_mod)
+  plot(lin_mod$fitted.values, standard_res,
+       xlab = "Fitted Values", ylab = "Standardized Residuals", main = "Fitted Values vs. Standardized Residuals",
+       col = "navy", pch = 16)
+  abline(a = -2, b = 0, col = "red", lty = "dashed")
+  abline(a = 2, b = 0, col = "red", lty = "dashed")
+  
+  # QQ Plot
+  qqPlot(standard_res,
+         xlab = "Theoretical Quantiles", ylab = "Standardized Residuals", 
+         main = "QQ Plot",
+         col = "navy", pch = 16)
+  
+  # Studentized residuals fitted
+  student_res <- studres(lin_mod)
+  plot(lin_mod$fitted.values, student_res,
+       xlab = "Fitted Values", ylab = "Studentized Residuals", 
+       main = "Fitted Values vs. Studentized Residuals",
+       col = "navy", pch = 16,
+       ylim = c(-3.5, 3.5))
+  abline(a = qnorm(0.05/(2*length(lin_mod$fitted.values))), b = 0, 
+         col = "red", lty = "dashed")
+  abline(a = qnorm(1 - 0.05/(2*length(lin_mod$fitted.values))), b = 0, 
+         col = "red", lty = "dashed")
+  
+  # Residuals vs. leverage
+  plot(lin_mod, which = 5, 
+       main = "Standardized Residuals vs. Leverage", 
+       caption = "",
+       col = "navy", pch = 16)
+  
+  
+  
+  # Reset plotting window
+  par(mfrow = c(1,1))
+  
+}
+
+diagnostics(lin_mod)
+  
+```
+
